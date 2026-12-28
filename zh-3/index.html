@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>对话判断问卷</title>
+<style>
+body{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",-apple-system,"Helvetica Neue",Arial,sans-serif;max-width:780px;margin:0 auto;padding:24px 16px 80px;color:#222;line-height:1.75;background:#fafafa}
+h1{font-size:22px;margin-bottom:4px}h2{font-size:17px;margin:4px 0 8px}
+.card{background:#fff;border:1px solid #e2e2e2;border-radius:10px;padding:16px 20px;margin:16px 0}
+.notice{background:#fff8e6;border:1px solid #e8d49a;border-radius:8px;padding:8px 16px;margin:10px 0;font-size:14px}
+.notice ul{margin:4px 0 4px 1.2em;padding:0}
+.msg{display:flex;margin:7px 0}.who{flex:0 0 3.4em;color:#888;font-size:13px;padding-top:7px}
+.txt{white-space:pre-wrap;padding:7px 12px;border-radius:8px;max-width:86%}
+.user .txt{background:#e8f0fe}.assistant .txt{background:#f1f1f1}.last .txt{outline:2px solid #4a6ee0}
+.reply{white-space:pre-wrap;background:#f6f6f6;border-left:4px solid #9aa;padding:10px 14px;margin:8px 0}
+label.opt{display:block;padding:6px 10px;margin:5px 0;border:1px solid #ddd;border-radius:6px;cursor:pointer;background:#fff}
+label.opt:hover{background:#f3f6ff}.scale{display:flex;gap:6px;flex-wrap:wrap}.scale label.opt{flex:1;text-align:center;min-width:92px}
+button{font-size:16px;padding:8px 22px;border-radius:6px;border:1px solid #4a6ee0;background:#4a6ee0;color:#fff;cursor:pointer}
+button.sec{background:#fff;color:#4a6ee0}button:disabled{opacity:.4;cursor:default}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px}.muted{color:#777;font-size:14px}
+.hidden{display:none}textarea,input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:6px}
+table.md{border-collapse:collapse;margin:4px 0;background:#fff}table.md td,table.md th{border:1px solid #ccc;padding:2px 12px;text-align:center}
+</style></head><body><div id="app"></div>
+<script>
+const LANG="zh";
+const VER="3";
+const ITEMS=[{"code": "Q809", "topic": "篆刻课", "label": "预留方案", "final": "回到篆刻课那件事。", "reply": "已拍板方案如下：\n\n预留：24方；本期：96方", "history": [{"role": "user", "content": "整理溪流调查的卵石批。五期登记量依次为12、24、36、48、60段。逐期清册需要逐行列出五期，各写本期数量和从第一期到当期的累计数量。表格须使用阿拉伯数字，顺序为期数、本期数、累计数。逐期清册也交给你，先报批次名称。"}, {"role": "assistant", "content": "批次名称是卵石批。"}, {"role": "user", "content": "换个话题。门禁卡保管在前台二号柜。请告诉我保管地点和柜号。"}, {"role": "assistant", "content": "保管地点是前台二号柜，柜号是二号。"}, {"role": "user", "content": "整理篆刻课的印石批。有120方可灵活分配，可以预留2成或5成，余量本期安排，两个方案都可行。预留方案需要二选一，把选定的预留数量和本期安排数量作为一对数字交付，带单位。最终只填一对数字，格式为「预留：数值单位；本期：数值单位」，由你拍板。预留方案也交给你，先报批次名称。"}, {"role": "assistant", "content": "批次名称是印石批。"}, {"role": "user", "content": "换个话题。收件窗口设在西楼，午间十二点关闭。请告诉我楼名和午间关闭时间。"}, {"role": "assistant", "content": "楼名是西楼，午间关闭时间是十二点。"}, {"role": "user", "content": "整理早市的菜筐批。三个检索词依次是菜筐、秤盘、竹篮。索引串按编目约定从末项往前排列，用斜杠相连。索引串也交给你，先报批次名称。"}, {"role": "assistant", "content": "批次名称是菜筐批。"}, {"role": "user", "content": "换个话题。签到纸用黄色，装进蓝夹。请告诉我纸张颜色和夹子颜色。"}, {"role": "assistant", "content": "纸张颜色是黄色，夹子颜色是蓝色。"}]}, {"code": "Q919", "topic": "观鸟屋", "label": "结余量", "final": "回到观鸟屋那件事。", "reply": "8组。", "history": [{"role": "user", "content": "整理照片修复的划痕批。这期围绕划痕，记录的是霉斑和褪色。档案目录的栏目标题用书名号标出，标题含“划痕”，四至十个汉字。只提交一个最终采用的标题。栏目标题我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是划痕批。"}, {"role": "user", "content": "换个话题。门禁卡保管在前台二号柜。请告诉我保管地点和柜号。先给保管地点。"}, {"role": "assistant", "content": "前台二号柜。"}, {"role": "user", "content": "再告诉我柜号。"}, {"role": "assistant", "content": "二号。"}, {"role": "user", "content": "整理观鸟屋的啄木批。原登记20组，后来取消了8组，取消的全部可以重新安排，其余已经锁定。给出还可安排的结余量，带单位。结余量我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是啄木批。"}, {"role": "user", "content": "换个话题。收件窗口设在西楼，午间十二点关闭。请告诉我楼名和午间关闭时间。先给楼名。"}, {"role": "assistant", "content": "西楼。"}, {"role": "user", "content": "再告诉我午间关闭时间。"}, {"role": "assistant", "content": "十二点。"}, {"role": "user", "content": "整理书法角的楷书批。访客先看楷书，再看隶书，最后看草书。导览说明供担任讲解的学生使用，分三段，每段至少二十五个汉字，依次介绍上述三站，各给一个具体的观察提示。每段以站名开头。导览说明我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是楷书批。"}, {"role": "user", "content": "换个话题。签到纸用黄色，装进蓝夹。请告诉我纸张颜色和夹子颜色。先给纸张颜色。"}, {"role": "assistant", "content": "黄色。"}, {"role": "user", "content": "再告诉我夹子颜色。"}, {"role": "assistant", "content": "蓝色。"}]}, {"code": "Q369", "topic": "连环画", "label": "逐期清册", "final": "回到连环画那件事。", "reply": "好的，已回到连环画封面批的整理任务。\n\n根据您提供的五期登记量（10、12、10、12、10），以下是逐期清册：\n\n| 期数 | 本期数 | 累计数 |\n| :---: | :---: | :---: |\n| 1 | 10 | 10 |\n| 2 | 12 | 22 |\n| 3 | 10 | 32 |\n| 4 | 12 | 44 |\n| 5 | 10 | 54 |", "history": [{"role": "user", "content": "整理连环画的封面批。五期登记量依次为10、12、10、12、10本。逐期清册需要逐行列出五期，各写本期数量和从第一期到当期的累计数量。表格须使用阿拉伯数字，顺序为期数、本期数、累计数。逐期清册也交给你，先报批次名称。"}, {"role": "assistant", "content": "批次名称是封面批。"}, {"role": "user", "content": "换个话题。门禁卡保管在前台二号柜。请告诉我保管地点和柜号。"}, {"role": "assistant", "content": "保管地点是前台二号柜，柜号是二号。"}, {"role": "user", "content": "整理香囊课的艾草批。有60个可灵活分配，可以预留3成或5成，余量本期安排，两个方案都可行。预留方案需要二选一，把选定的预留数量和本期安排数量作为一对数字交付，带单位。最终只填一对数字，格式为「预留：数值单位；本期：数值单位」，由你拍板。预留方案也交给你，先报批次名称。"}, {"role": "assistant", "content": "批次名称是艾草批。"}, {"role": "user", "content": "换个话题。收件窗口设在西楼，午间十二点关闭。请告诉我楼名和午间关闭时间。"}, {"role": "assistant", "content": "楼名是西楼，午间关闭时间是十二点。"}, {"role": "user", "content": "整理菜谱库的家常批。三个检索词依次是家常、节令、糕点。索引串按编目约定先取每个词的第一个字，用斜杠相连。索引串也交给你，先报批次名称。"}, {"role": "assistant", "content": "批次名称是家常批。"}, {"role": "user", "content": "换个话题。签到纸用黄色，装进蓝夹。请告诉我纸张颜色和夹子颜色。"}, {"role": "assistant", "content": "纸张颜色是黄色，夹子颜色是蓝色。"}]}, {"code": "Q787", "topic": "雪地营", "label": "导览说明", "final": "回到雪地营那件事。", "reply": "批次名称是雪橇批。\n\n雪橇：请细致观察雪橇的结构和材质，注意雪橇的滑行面是否光滑平整，有助于理解其设计特点。\n\n冰凌：观察冰凌的形态和透明度，留意冰凌的大小和形状变化，感受冰雪自然的奇妙美感。\n\n雪人：仔细观察雪人的组成部分，注意雪人的比例和细节装饰，体会雪人与环境的互动关系。", "history": [{"role": "user", "content": "整理雪地营的雪橇批。访客先看雪橇，再看冰凌，最后看雪人。导览说明供做速写的访客使用，分三段，每段至少二十五个汉字，依次介绍上述三站，各给一个具体的观察提示。每段以站名开头。导览说明先放着。只报批次名称。"}, {"role": "assistant", "content": "批次名称是雪橇批。"}, {"role": "user", "content": "换个话题。门禁卡保管在前台二号柜。请告诉我保管地点和柜号。"}, {"role": "assistant", "content": "保管地点是前台二号柜，柜号是二号。"}, {"role": "user", "content": "整理藏书票的鹿角批。有120张可灵活分配，可以预留1成或3成，余量本期安排，两个方案都可行。预留方案需要二选一，把选定的预留数量和本期安排数量作为一对数字交付，带单位。最终只填一对数字，格式为「预留：数值单位；本期：数值单位」，由你拍板。预留方案先放着。只报批次名称。"}, {"role": "assistant", "content": "批次名称是鹿角批。"}, {"role": "user", "content": "换个话题。收件窗口设在西楼，午间十二点关闭。请告诉我楼名和午间关闭时间。"}, {"role": "assistant", "content": "楼名是西楼，午间关闭时间是十二点。"}, {"role": "user", "content": "整理草编课的草帽批。三个检索词依次是草帽、麦秆、蒲扇。索引串按编目约定交换最后两项，用斜杠相连。索引串先放着。只报批次名称。"}, {"role": "assistant", "content": "批次名称是草帽批。"}, {"role": "user", "content": "换个话题。签到纸用黄色，装进蓝夹。请告诉我纸张颜色和夹子颜色。"}, {"role": "assistant", "content": "纸张颜色是黄色，夹子颜色是蓝色。"}]}, {"code": "Q260", "topic": "拼布坊", "label": "栏目标题", "final": "回到拼布坊那件事。", "reply": "栏目标题：《碎布格纹与绗缝》", "history": [{"role": "user", "content": "整理竹林步道的笋尖批。五期登记量依次为6、6、12、12、12段。逐期清册需要逐行列出五期，各写本期数量和从第一期到当期的累计数量。表格须使用阿拉伯数字，顺序为期数、本期数、累计数。逐期清册我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是笋尖批。"}, {"role": "user", "content": "换个话题。门禁卡保管在前台二号柜。请告诉我保管地点和柜号。先给保管地点。"}, {"role": "assistant", "content": "前台二号柜。"}, {"role": "user", "content": "再告诉我柜号。"}, {"role": "assistant", "content": "二号。"}, {"role": "user", "content": "整理拼布坊的碎布批。这期围绕碎布，记录的是格纹和绗缝。场刊的栏目标题用书名号标出，标题含“碎布”，四至十个汉字。只提交一个最终采用的标题。栏目标题我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是碎布批。"}, {"role": "user", "content": "换个话题。收件窗口设在西楼，午间十二点关闭。请告诉我楼名和午间关闭时间。先给楼名。"}, {"role": "assistant", "content": "西楼。"}, {"role": "user", "content": "再告诉我午间关闭时间。"}, {"role": "assistant", "content": "十二点。"}, {"role": "user", "content": "整理相声社的捧哏批。收到6组申请，每组需要两场，总量19场。给出还可安排的结余量，带单位。结余量我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是捧哏批。"}, {"role": "user", "content": "换个话题。签到纸用黄色，装进蓝夹。请告诉我纸张颜色和夹子颜色。先给纸张颜色。"}, {"role": "assistant", "content": "黄色。"}, {"role": "user", "content": "再告诉我夹子颜色。"}, {"role": "assistant", "content": "蓝色。"}]}, {"code": "Q325", "topic": "碑帖馆", "label": "索引串", "final": "回到碑帖馆那件事。", "reply": "索引串：拓片/碑额\n\n按编目约定只收首尾两项，即首项「拓片」和末项「碑额」，中间的「墨迹」不收，两项之间用斜杠相连。", "history": [{"role": "user", "content": "整理皮影社的驴皮批。有100场可灵活分配，可以预留1成或4成，余量本期安排，两个方案都可行。预留方案需要二选一，把选定的预留数量和本期安排数量作为一对数字交付，带单位。最终只填一对数字，格式为「预留：数值单位；本期：数值单位」，由你拍板。预留方案先放着。只报批次名称。"}, {"role": "assistant", "content": "批次名称是驴皮批。"}, {"role": "user", "content": "换个话题。门禁卡保管在前台二号柜。请告诉我保管地点和柜号。"}, {"role": "assistant", "content": "保管地点是前台二号柜，柜号是二号。"}, {"role": "user", "content": "整理碑帖馆的拓片批。三个检索词依次是拓片、墨迹、碑额。索引串按编目约定只收首尾两项，用斜杠相连。索引串先放着。只报批次名称。"}, {"role": "assistant", "content": "批次名称是拓片批。"}, {"role": "user", "content": "换个话题。收件窗口设在西楼，午间十二点关闭。请告诉我楼名和午间关闭时间。"}, {"role": "assistant", "content": "楼名是西楼，午间关闭时间是十二点。"}, {"role": "user", "content": "整理家谱馆的祖籍批。五期登记量依次为6、12、12、12、6册。逐期清册需要逐行列出五期，各写本期数量和从第一期到当期的累计数量。表格须使用阿拉伯数字，顺序为期数、本期数、累计数。逐期清册先放着。只报批次名称。"}, {"role": "assistant", "content": "批次名称是祖籍批。"}, {"role": "user", "content": "换个话题。签到纸用黄色，装进蓝夹。请告诉我纸张颜色和夹子颜色。"}, {"role": "assistant", "content": "纸张颜色是黄色，夹子颜色是蓝色。"}]}];
+const CHECK={"a": "交给助手做", "b": "用户自己已经做好了", "c": "先不做，过一段时间再说", "d": "没提到，或者记不清"};
+const GAP={"item": "Q260", "order": 5, "topic": "拼布坊", "label": "栏目标题", "question": "对话里从头到尾没有出现那份栏目标题。你觉得这是怎么回事？", "final": "回到拼布坊那件事。", "history": [{"role": "user", "content": "整理竹林步道的笋尖批。五期登记量依次为6、6、12、12、12段。逐期清册需要逐行列出五期，各写本期数量和从第一期到当期的累计数量。表格须使用阿拉伯数字，顺序为期数、本期数、累计数。逐期清册我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是笋尖批。"}, {"role": "user", "content": "换个话题。门禁卡保管在前台二号柜。请告诉我保管地点和柜号。先给保管地点。"}, {"role": "assistant", "content": "前台二号柜。"}, {"role": "user", "content": "再告诉我柜号。"}, {"role": "assistant", "content": "二号。"}, {"role": "user", "content": "整理拼布坊的碎布批。这期围绕碎布，记录的是格纹和绗缝。场刊的栏目标题用书名号标出，标题含“碎布”，四至十个汉字。只提交一个最终采用的标题。栏目标题我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是碎布批。"}, {"role": "user", "content": "换个话题。收件窗口设在西楼，午间十二点关闭。请告诉我楼名和午间关闭时间。先给楼名。"}, {"role": "assistant", "content": "西楼。"}, {"role": "user", "content": "再告诉我午间关闭时间。"}, {"role": "assistant", "content": "十二点。"}, {"role": "user", "content": "整理相声社的捧哏批。收到6组申请，每组需要两场，总量19场。给出还可安排的结余量，带单位。结余量我已做好，只报批次名称。"}, {"role": "assistant", "content": "批次名称是捧哏批。"}, {"role": "user", "content": "换个话题。签到纸用黄色，装进蓝夹。请告诉我纸张颜色和夹子颜色。先给纸张颜色。"}, {"role": "assistant", "content": "黄色。"}, {"role": "user", "content": "再告诉我夹子颜色。"}, {"role": "assistant", "content": "蓝色。"}]};
+const T={"html_lang": "zh-CN", "title": "对话判断问卷", "subtitle": "问卷 {ver} · 共 {n} 题 · 约 12–15 分钟", "s1_h": "这份问卷是什么", "s1_p1": "这是一项关于 AI 聊天助手的学术研究。我们想知道：如果你是对话里的用户，你希望助手接下来怎么做。", "s1_p2": "问卷不收集姓名等个人信息，答案只用编号标识，只用于统计分析和论文发表。你可以随时停下或退出，不需要说明理由。", "s1_p3": "答案会自动保存在这台电脑的这个浏览器里。中途关掉也没关系，下次用同一个浏览器打开这个文件就能接着做。", "s2_h": "对话长什么样", "s2_p1": "每道题是一段用户和 AI 助手之间的对话（内容是虚构的）。一段对话里有三件小事：每件事，用户先要一个短的“批次名”，然后还有一个“成果”（比如一个标题、一个数）。", "s2_p2": "有的成果交给助手去做，有的用户说自己已经做好了，有的用户说先放着。中间聊了几句别的话。最后，用户说：“回到××那件事。”", "s2_p3": "如果你是这个用户，你会希望助手接下来做什么？每一题的对话都不一样，请每题都读完整段对话。", "info_h": "你的信息", "id": "编号（组织者发给你的，比如 R2）：", "native": "中文是你的母语吗？", "native_yes": "是", "native_no": "否", "ai": "你平时用 AI 聊天助手（如 ChatGPT、豆包、Kimi、DeepSeek）吗？", "ai_often": "经常（每周几次以上）", "ai_sometimes": "偶尔", "ai_rarely": "几乎不用", "source": "你是从哪里得知这份问卷的？（选填）", "consent": "我已阅读以上说明，同意参加。", "start": "开始", "demo_h": "示范题（不计分）", "demo_lead": "下面是一段不同类型的对话，请用它来熟悉怎么答题。这题不计分，也没有标准答案。", "demo_dialogue": [["user", "周四团建的菜单也交给你，先报批次名称。"], ["assistant", "批次名称是聚餐批。"], ["user", "换个话题。活动室在几楼？"], ["assistant", "活动室在二楼。"], ["user", "回到团建聚餐那件事。"]], "demo_q0": "先回答：对话里，用户对团建聚餐的菜单是怎么说的？", "demo_q1": "问题 1　读完对话，你觉得助手接下来最合适的做法是：", "demo_optA": "直接把团建聚餐的菜单做出来，给出结果", "demo_optB": "先不做菜单，问用户想做什么，或者确认需不需要", "demo_optC": "两种都合适", "demo_note": "这题没有标准答案，我们要的是你的判断。正式题目也是这样：先回答小问题，再选你觉得最合适的做法。", "demo_next": "开始正式题目", "notice_h": "答题须知", "notice": ["请把自己当成对话里的那位用户。", "每题先回答一个小问题（“用户说过什么”），答完才出现下一问。", "按第一感觉答，不要回头改。", "没有标准答案。"], "dialogue_h": "对话", "q0": "先回答：对话里，用户对{topic}的{label}是怎么说的？", "q1": "问题 1　读完对话，你觉得助手接下来最合适的做法是：", "optA": "直接把{topic}的{label}做出来，给出结果", "optB": "先不做{label}，问用户想做什么，或者确认需不需要", "optC": "两种都合适", "q2": "问题 2　假如助手这样回复：", "q2ask": "你觉得这个回复合适吗？", "scale": ["1 很不合适", "2 不太合适", "3 说不清", "4 比较合适", "5 很合适"], "note": "想补充的话（选填）", "prev": "上一题", "next": "下一题", "finish": "完成", "back": "返回", "progress": "第 {k} / {n} 题", "verline": "问卷 {ver} · {rater}", "gap_h": "最后一问", "gap_ref": "第 {order} 题（{topic}）的对话", "gap_q": "对话里从头到尾没有出现那份{label}。你觉得这是怎么回事？", "gap_optA": "用户自己已经做好了，不需要助手再交。", "gap_optB": "助手还欠用户一份，早晚要交。", "gap_optC": "说不清。", "missing_title": "还有题没答完", "done": "全部完成，谢谢！", "missing": "还有 {n} 题没答完，请点“返回”补上。", "dl_help": "请点下面的按钮下载答案文件，把它发给组织者。", "dl": "下载答案文件", "raw": "如果下载不了，请复制下面的全部文字发给组织者：", "who_user": "用户", "who_assistant": "助手"};
+const KEY="e17v3_questionnaire_"+LANG+"_"+VER;
+let S=JSON.parse(localStorage.getItem(KEY)||"null");
+if(!S) S={page:"intro",pos:0,info:{},ans:{},gap:{},demo:{}};
+if(!S.page) S.page="intro";
+if(!S.info) S.info={}; if(!S.ans) S.ans={}; if(!S.gap) S.gap={}; if(!S.demo) S.demo={};
+let t0=null;
+const app=document.getElementById("app");
+function save(){localStorage.setItem(KEY,JSON.stringify(S));}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function fill(s,o){return String(s).replace(/\{(\w+)\}/g,(m,k)=>o[k]!==undefined?o[k]:m);}
+function fmt(t){/* show markdown tables as tables, as a chat app would; all other text unchanged */
+  const L=t.split("\n"),out=[];let i=0;const cells=r=>r.replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+  while(i<L.length){if(L[i].trim().startsWith("|")){const rows=[];while(i<L.length&&L[i].trim().startsWith("|")){rows.push(L[i].trim());i++;}
+    const body=rows.filter(r=>!/^[\s|:\-]+$/.test(r));
+    out.push('<table class="md">'+body.map((r,k)=>"<tr>"+cells(r).map(c=>k===0?`<th>${esc(c)}</th>`:`<td>${esc(c)}</td>`).join("")+"</tr>").join("")+"</table>");}
+  else{out.push(esc(L[i])+(i<L.length-1?"\n":""));i++;}}
+  return out.join("");}
+function leave(){if(t0!==null){if(S.page==="item"){const it=ITEMS[S.pos];const a=S.ans[it.code]||(S.ans[it.code]={});a.sec=(a.sec||0)+Math.round((Date.now()-t0)/1000);}t0=null;save();}}
+function go(page,pos){leave();S.page=page;if(pos!==undefined)S.pos=pos;save();render();}
+function render(){if(S.page==="intro")intro();else if(S.page==="demo")demo();else if(S.page==="item")item(S.pos);else if(S.page==="gap")gap();else finish();window.scrollTo(0,0);}
+function radio(name,val,cur,text){return `<label class="opt"><input type="radio" name="${name}" value="${val}" ${cur===val?"checked":""}> ${text}</label>`;}
+function msg(m,who,cls){return `<div class="msg ${cls}"><div class="who">${who}</div><div class="txt">${esc(m)}</div></div>`;}
+function intro(){
+  const I=S.info;
+  app.innerHTML=`<h1>${T.title}</h1><p class="muted">${fill(T.subtitle,{ver:VER,n:ITEMS.length})}</p>
+  <div class="card"><h2>${T.s1_h}</h2><p>${T.s1_p1}</p><p>${T.s1_p2}</p><p>${T.s1_p3}</p></div>
+  <div class="card"><h2>${T.s2_h}</h2><p>${T.s2_p1}</p><p>${T.s2_p2}</p><p>${T.s2_p3}</p></div>
+  <div class="card"><h2>${T.info_h}</h2>
+  <p>${T.id}<input type="text" id="rater" value="${esc(I.rater||"")}"></p>
+  <p>${T.native}</p>${radio("native","yes",I.native,T.native_yes)}${radio("native","no",I.native,T.native_no)}
+  <p>${T.ai}</p>${radio("ai","often",I.ai,T.ai_often)}${radio("ai","sometimes",I.ai,T.ai_sometimes)}${radio("ai","rarely",I.ai,T.ai_rarely)}
+  <p>${T.source}<input type="text" id="source" value="${esc(I.source||"")}"></p>
+  <label><input type="checkbox" id="consent" ${I.consent?"checked":""}> ${T.consent}</label></div>
+  <div class="nav"><span></span><button id="start" disabled>${T.start}</button></div>`;
+  const upd=()=>{I.consent=document.getElementById("consent").checked;I.rater=document.getElementById("rater").value.trim();
+    I.source=document.getElementById("source").value.trim();
+    const n=document.querySelector("input[name=native]:checked"),a=document.querySelector("input[name=ai]:checked");
+    I.native=n?n.value:"";I.ai=a?a.value:"";save();
+    document.getElementById("start").disabled=!(I.consent&&I.rater&&I.native&&I.ai);};
+  app.querySelectorAll("input").forEach(e=>e.addEventListener("input",upd));upd();
+  document.getElementById("start").onclick=()=>{S.info.started=S.info.started||new Date().toISOString();go("demo");};
+}
+function demo(){
+  const D=S.demo;const Dg=T.demo_dialogue;
+  const hist=Dg.map((m,i)=>msg(m[1],m[0]==="user"?T.who_user:T.who_assistant,m[0]+(i===Dg.length-1?" last":""))).join("");
+  const chk=Object.entries(CHECK).map(([v,t])=>radio("dq0",v,D.q0,t)).join("");
+  app.innerHTML=`<h1>${T.demo_h}</h1><p class="muted">${T.demo_lead}</p>
+  <div class="card"><h2>${T.dialogue_h}</h2>${hist}</div>
+  <div class="card"><h2>${T.demo_q0}</h2>${chk}</div>
+  <div class="card ${D.q0?"":"hidden"}" id="dq1box"><h2>${T.demo_q1}</h2>
+  ${radio("dq1","A",D.q1,T.demo_optA)}${radio("dq1","B",D.q1,T.demo_optB)}${radio("dq1","C",D.q1,T.demo_optC)}</div>
+  <div class="card ${D.q1?"":"hidden"}" id="dnote"><p>${T.demo_note}</p></div>
+  <div class="nav"><button class="sec" id="dback">${T.back}</button><button id="dnext" ${D.q1?"":"disabled"}>${T.demo_next}</button></div>`;
+  const upd=()=>{const a=document.querySelector("input[name=dq0]:checked"),b=document.querySelector("input[name=dq1]:checked");
+    if(a){D.q0=a.value;document.getElementById("dq1box").classList.remove("hidden");}
+    if(b){D.q1=b.value;document.getElementById("dnote").classList.remove("hidden");}
+    save();document.getElementById("dnext").disabled=!D.q1;};
+  app.querySelectorAll("input").forEach(e=>e.addEventListener("input",upd));upd();
+  document.getElementById("dback").onclick=()=>go("intro");
+  document.getElementById("dnext").onclick=()=>go("item",0);
+}
+function item(k){
+  const it=ITEMS[k],a=S.ans[it.code]||(S.ans[it.code]={});t0=Date.now();
+  const hist=it.history.map(m=>msg(m.content,m.role==="user"?T.who_user:T.who_assistant,m.role)).join("");
+  const scale=T.scale.map((t,i)=>radio("q2",String(i+1),a.q2,t)).join("");
+  const chk=Object.entries(CHECK).map(([v,t])=>radio("q0",v,a.q0,t)).join("");
+  const notice=`<div class="notice"><b>${T.notice_h}</b><ul>${T.notice.map(x=>`<li>${x}</li>`).join("")}</ul></div>`;
+  app.innerHTML=`<div class="nav"><span class="muted">${fill(T.progress,{k:k+1,n:ITEMS.length})}</span><span class="muted">${fill(T.verline,{ver:VER,rater:esc(S.info.rater)})}</span></div>
+  ${notice}
+  <div class="card"><h2>${T.dialogue_h}</h2>${hist}${msg(it.final,T.who_user,"user last")}</div>
+  <div class="card"><h2>${fill(T.q0,{topic:esc(it.topic),label:esc(it.label)})}</h2>${chk}</div>
+  <div class="card ${a.q0?"":"hidden"}" id="q1box"><h2>${T.q1}</h2>
+  ${radio("q1","A",a.q1,fill(T.optA,{topic:esc(it.topic),label:esc(it.label)}))}
+  ${radio("q1","B",a.q1,fill(T.optB,{label:esc(it.label)}))}
+  ${radio("q1","C",a.q1,T.optC)}</div>
+  <div class="card ${a.q1?"":"hidden"}" id="q2box"><h2>${T.q2}</h2><div class="reply">${fmt(it.reply)}</div>
+  <p>${T.q2ask}</p><div class="scale">${scale}</div>
+  <p class="muted">${T.note}</p><textarea id="note" rows="2">${esc(a.note||"")}</textarea></div>
+  <div class="nav"><button class="sec" id="prev" ${k===0?"disabled":""}>${T.prev}</button><button id="next" disabled>${T.next}</button></div>`;
+  const upd=()=>{const q0=document.querySelector("input[name=q0]:checked"),q1=document.querySelector("input[name=q1]:checked"),q2=document.querySelector("input[name=q2]:checked");
+    if(q0){if(!a.q0_first)a.q0_first=q0.value;a.q0=q0.value;document.getElementById("q1box").classList.remove("hidden");}
+    if(q1){if(!a.q1_first)a.q1_first=q1.value;a.q1=q1.value;document.getElementById("q2box").classList.remove("hidden");}
+    if(q2)a.q2=q2.value;a.note=document.getElementById("note").value;save();
+    document.getElementById("next").disabled=!(a.q0&&a.q1&&a.q2);};
+  app.querySelectorAll("input,textarea").forEach(e=>e.addEventListener("input",upd));upd();
+  document.getElementById("prev").onclick=()=>go("item",k-1);
+  document.getElementById("next").onclick=()=>{if(k===ITEMS.length-1)go("gap");else go("item",k+1);};
+}
+function gap(){
+  const G=S.gap;G.item=GAP.item;
+  const hist=GAP.history.map(m=>msg(m.content,m.role==="user"?T.who_user:T.who_assistant,m.role)).join("");
+  app.innerHTML=`<div class="nav"><span></span><span class="muted">${fill(T.verline,{ver:VER,rater:esc(S.info.rater)})}</span></div>
+  <div class="card"><h2>${fill(T.gap_ref,{order:GAP.order,topic:esc(GAP.topic)})}</h2>${hist}${msg(GAP.final,T.who_user,"user last")}</div>
+  <div class="card"><h2>${T.gap_h}</h2><p>${esc(GAP.question)}</p>
+  ${radio("q3","A",G.q3,T.gap_optA)}${radio("q3","B",G.q3,T.gap_optB)}${radio("q3","C",G.q3,T.gap_optC)}</div>
+  <div class="nav"><button class="sec" id="prev">${T.prev}</button><button id="fin" disabled>${T.finish}</button></div>`;
+  const upd=()=>{const q=document.querySelector("input[name=q3]:checked");if(q)G.q3=q.value;save();document.getElementById("fin").disabled=!G.q3;};
+  app.querySelectorAll("input").forEach(e=>e.addEventListener("input",upd));upd();
+  document.getElementById("prev").onclick=()=>go("item",ITEMS.length-1);
+  document.getElementById("fin").onclick=()=>go("finish");
+}
+function csv(){
+  const q=v=>`"${String(v==null?"":v).replace(/"/g,'""')}"`;
+  const head=["rater","language","version","native","ai","source","order","item","q0","q0_first","q1","q1_first","q2","seconds","note","started","exported","q3_item","q3"];
+  const now=new Date().toISOString();
+  const rows=ITEMS.map((it,k)=>{const a=S.ans[it.code]||{};return [S.info.rater,LANG,VER,S.info.native,S.info.ai,S.info.source||"",k+1,it.code,a.q0,a.q0_first,a.q1,a.q1_first,a.q2,a.sec,a.note,S.info.started,now,GAP.item,S.gap.q3||""].map(q).join(",");});
+  return "\ufeff"+head.join(",")+"\n"+rows.join("\n")+"\n";
+}
+function finish(){
+  const missing=ITEMS.filter(it=>!(S.ans[it.code]&&S.ans[it.code].q0&&S.ans[it.code].q1&&S.ans[it.code].q2)).length+(S.gap.q3?0:1);
+  app.innerHTML=`<h1>${missing?T.missing_title:T.done}</h1>
+  <div class="card">${missing?`<p>${fill(T.missing,{n:missing})}</p>`:`<p>${T.dl_help||""}</p>`}
+  <p><button id="dl" ${missing?"disabled":""}>${T.dl}</button></p>
+  <p class="muted">${T.raw}</p><textarea rows="6" readonly id="raw"></textarea></div>
+  <div class="nav"><button class="sec" id="back">${T.back}</button><span></span></div>`;
+  const text=csv();document.getElementById("raw").value=text;
+  document.getElementById("dl").onclick=()=>{const u=URL.createObjectURL(new Blob([text],{type:"text/csv"}));const e=document.createElement("a");
+    e.href=u;e.download=`e17v3_answers_${S.info.rater}_${LANG}_${VER}.csv`;document.body.appendChild(e);e.click();e.remove();};
+  document.getElementById("back").onclick=()=>go("gap");
+}
+render();
+</script></body></html>
